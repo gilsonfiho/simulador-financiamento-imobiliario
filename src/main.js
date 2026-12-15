@@ -2,6 +2,7 @@ import './style.css';
 import { ANO_PADRAO } from './defaults.js';
 import { carregarPremissas, montarFormulario } from './form.js';
 import { simular } from './model.js';
+import { desenharResumo } from './summary.js';
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -16,7 +17,9 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <aside class="card painel" id="premissas"></aside>
-    <section class="conteudo" id="conteudo"></section>
+    <section class="conteudo" id="conteudo">
+      <div id="resumo"></div>
+    </section>
   </main>
 `;
 
@@ -24,6 +27,7 @@ const premissas = carregarPremissas();
 
 function atualizar() {
   const linhas = simular(premissas, ANO_PADRAO);
+  desenharResumo(document.querySelector('#resumo'), linhas, premissas);
   return linhas;
 }
 

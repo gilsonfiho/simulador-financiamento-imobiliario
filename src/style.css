@@ -60,3 +60,10 @@ body {
 .botao-sec { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.8rem; cursor: pointer; }
 .botao-sec:hover { border-color: var(--accent); color: var(--accent); }
 .conteudo { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+.destaque { margin: 0 0 16px; font-size: 1.05rem; max-width: 70ch; }
+.destaque b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile .k { font-size: 0.8rem; color: var(--muted); }
+.tile .v { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .n { font-size: 0.8rem; color: var(--muted); }
