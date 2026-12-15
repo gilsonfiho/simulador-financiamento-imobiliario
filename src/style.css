@@ -67,3 +67,13 @@ body {
 .tile .k { font-size: 0.8rem; color: var(--muted); }
 .tile .v { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tile .n { font-size: 0.8rem; color: var(--muted); }
+
+.grafico { position: relative; min-height: 240px; }
+.grafico svg { display: block; width: 100%; }
+.eixo text, .marcador, .rotulo-barra { font-size: 11px; fill: var(--muted); font-family: inherit; }
+.eixo .domain { stroke: var(--line); }
+.grade { stroke: var(--grid); }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.8rem; color: var(--muted); margin: 4px 0 12px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.dica { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; z-index: 2; }
+.dica b { display: block; margin-bottom: 2px; }
