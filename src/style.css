@@ -17,6 +17,24 @@
   color-scheme: light;
 }
 
+:root[data-tema='escuro'] {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #2a2f3a;
+  --accent: #60a5fa;
+  --ok: #34d399;
+  --bad: #f87171;
+  --c0: #60a5fa;
+  --c1: #fbbf24;
+  --c2: #a78bfa;
+  --c3: #34d399;
+  --grid: #222733;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -58,6 +76,12 @@ body {
 .campo select { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 8px 10px; }
 .campo select:focus { border-color: var(--accent); }
 .botao-sec { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.botao-tema { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; cursor: pointer; box-shadow: var(--shadow); transition: border-color 0.15s, color 0.15s; }
+.botao-tema:hover { border-color: var(--accent); color: var(--accent); }
+.botao-tema svg { width: 20px; height: 20px; }
+.botao-tema .sol { display: none; }
+:root[data-tema='escuro'] .botao-tema .sol { display: block; }
+:root[data-tema='escuro'] .botao-tema .lua { display: none; }
 .botao-sec:hover { border-color: var(--accent); color: var(--accent); }
 .conteudo { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 

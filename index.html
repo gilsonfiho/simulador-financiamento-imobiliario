@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Simule mês a mês a compra do seu imóvel: entrada, FGTS, amortização e investimentos." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('simulador-tema'); } catch (e) {}
+        if (t !== 'escuro' && t !== 'claro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+        document.documentElement.dataset.tema = t;
+      })();
+    </script>
     <title>Simulador Financiamento Imobiliario</title>
   </head>
   <body>
