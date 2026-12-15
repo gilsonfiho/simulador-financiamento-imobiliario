@@ -3,6 +3,7 @@ import { ANO_PADRAO } from './defaults.js';
 import { carregarPremissas, montarFormulario } from './form.js';
 import { simular } from './model.js';
 import { desenharResumo } from './summary.js';
+import { desenharTabela } from './table.js';
 import { graficoFluxo, graficoPatrimonio, graficoRendimento } from './charts.js';
 
 const app = document.querySelector('#app');
@@ -40,6 +41,11 @@ app.innerHTML = `
         <p class="note">Cai depois da entrada do imóvel e volta a crescer conforme a sobra é reinvestida.</p>
         <div class="grafico" id="g-rendimento"></div>
       </article>
+      <article class="card">
+        <h2>Mês a mês</h2>
+        <div id="tabela"></div>
+        <p class="note rodape">Fora da conta: rescisão, IR, custos de abrir PJ, reajustes de preços e reformas. A amortização é tratada como redução de prazo, mantendo a parcela.</p>
+      </article>
     </section>
   </main>
 `;
@@ -58,6 +64,7 @@ function atualizar() {
   linhas = simular(premissas, ANO_PADRAO);
   desenharResumo(document.querySelector('#resumo'), linhas, premissas);
   desenharGraficos();
+  desenharTabela(document.querySelector('#tabela'), linhas);
 }
 
 let espera;
