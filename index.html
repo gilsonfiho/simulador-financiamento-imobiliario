@@ -3,10 +3,190 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Simulador de financiamento imobiliário com faixas do Minha Casa, Minha Vida, tabelas PRICE e SAC, entrada ajustável e estratégias de amortização extra." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Simulador Financiamento Imobiliario</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1>Simulador Financiamento Imobiliario</h1>
+          <p>Ajuste o imóvel, a faixa, o sistema e a entrada. Depois monte a estratégia de amortização e veja o total gasto, o prazo e a economia em tempo real.</p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <form class="panel" id="params" autocomplete="off">
+          <div class="group">
+            <h2>Imóvel e financiamento</h2>
+            <div class="field">
+              <label for="price">Valor do imóvel</label>
+              <div class="inp"><span>R$</span><input id="price" type="number" placeholder="Ex.: 300000" min="50000" step="1000" /></div>
+            </div>
+            <div class="field">
+              <span class="lbl" id="lineLbl">Linha de financiamento</span>
+              <div class="chips" role="radiogroup" aria-labelledby="lineLbl">
+                <label class="chip"><input type="radio" name="line" value="f1" /><span>Faixa 1</span></label>
+                <label class="chip"><input type="radio" name="line" value="f2" /><span>Faixa 2</span></label>
+                <label class="chip"><input type="radio" name="line" value="f3" /><span>Faixa 3</span></label>
+                <label class="chip"><input type="radio" name="line" value="f4" /><span>Faixa 4</span></label>
+                <label class="chip"><input type="radio" name="line" value="custom" /><span>Outra</span></label>
+              </div>
+              <p class="hint" id="lineHint"></p>
+            </div>
+            <div class="field">
+              <label for="rate">Juros nominais ao ano</label>
+              <div class="inp"><input id="rate" type="number" placeholder="Ex.: 9" min="0" max="30" step="0.01" /><span>% a.a.</span></div>
+              <p class="hint" id="rateHint"></p>
+            </div>
+          </div>
+
+          <div class="group">
+            <h2>Sistema e prazo</h2>
+            <div class="field">
+              <span class="lbl" id="sysLbl">Sistema de amortização</span>
+              <div class="chips" role="radiogroup" aria-labelledby="sysLbl">
+                <label class="chip"><input type="radio" name="system" value="PRICE" checked /><span>PRICE</span></label>
+                <label class="chip"><input type="radio" name="system" value="SAC" /><span>SAC</span></label>
+              </div>
+              <p class="hint">PRICE tem encargo quase fixo. SAC começa mais alto e cai todo mês.</p>
+            </div>
+            <div class="field">
+              <div class="big"><label for="months">Prazo</label><b id="monthsOut"></b></div>
+              <div class="inp"><input id="months" type="number" min="12" max="480" step="1" placeholder="Ex.: 360" /><span>meses</span></div>
+            </div>
+          </div>
+
+          <div class="group">
+            <h2>Entrada e renda</h2>
+            <div class="field">
+              <div class="big"><label for="entry">Entrada</label><b id="entryOut"></b></div>
+              <div class="inp"><input id="entry" type="number" min="0" max="95" step="1" placeholder="Ex.: 20" /><span>%</span></div>
+              <p class="hint" id="entryHint"></p>
+            </div>
+            <div class="field">
+              <label for="income">Renda familiar bruta mensal</label>
+              <div class="inp"><span>R$</span><input id="income" type="number" placeholder="Opcional" min="0" step="100" /></div>
+            </div>
+          </div>
+
+          <div class="group">
+            <details class="more">
+              <summary>Seguros, taxas e datas</summary>
+              <div class="inner">
+                <div class="row">
+                  <div class="field"><label for="birth">Nascimento</label><div class="inp"><input id="birth" type="date" /></div></div>
+                  <div class="field"><label for="firstDue">1º vencimento</label><div class="inp"><input id="firstDue" type="date" /></div></div>
+                </div>
+                <label class="check"><input id="mipByAge" type="checkbox" checked /><span>Seguro MIP sobe com a idade (faixas da simulação da Caixa)</span></label>
+                <div class="row">
+                  <div class="field"><label for="dfi">DFI ao mês</label><div class="inp"><input id="dfi" type="number" placeholder="Ex.: 0,01" step="0.0001" min="0" /><span>% do imóvel</span></div></div>
+                  <div class="field"><label for="adm">Taxa de administração</label><div class="inp"><span>R$</span><input id="adm" type="number" placeholder="Ex.: 25" step="1" min="0" /></div></div>
+                </div>
+                <div class="row">
+                  <div class="field"><label for="tr">TR estimada</label><div class="inp"><input id="tr" type="number" placeholder="Ex.: 0" step="0.1" min="0" /><span>% a.a.</span></div></div>
+                  <div class="field"><label for="upfront">Custos iniciais</label><div class="inp"><span>R$</span><input id="upfront" type="number" placeholder="Ex.: 0" step="100" min="0" /></div></div>
+                </div>
+                <p class="hint">Custos iniciais: avaliação do imóvel pela Caixa. ITBI, escritura e registro não estão incluídos. Com TR em 0% o resultado bate com a simulação da Caixa.</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="group">
+            <h2>Estratégia de amortização</h2>
+            <div class="field">
+              <span class="lbl" id="modeLbl">O que a amortização reduz</span>
+              <div class="chips" role="radiogroup" aria-labelledby="modeLbl">
+                <label class="chip"><input type="radio" name="mode" value="term" checked /><span>Reduzir prazo</span></label>
+                <label class="chip"><input type="radio" name="mode" value="installment" /><span>Reduzir parcela</span></label>
+              </div>
+              <p class="hint">Reduzir o prazo corta mais juros.</p>
+            </div>
+
+            <div class="strat off" id="stratA">
+              <label class="check"><input id="aOn" type="checkbox" /><span>Valor fixo de tempos em tempos</span></label>
+              <div class="row">
+                <div class="field"><label for="aVal">Valor</label><div class="inp"><span>R$</span><input id="aVal" type="number" placeholder="Valor" min="0" step="1000" /></div></div>
+                <div class="field"><label for="aFirst">1ª no mês</label><div class="inp"><input id="aFirst" type="number" placeholder="Mês" min="1" step="1" /></div></div>
+                <div class="field"><label for="aEvery">A cada</label><div class="inp"><input id="aEvery" type="number" placeholder="Meses" min="1" step="1" /><span>meses</span></div></div>
+              </div>
+            </div>
+
+            <div class="strat off" id="stratB">
+              <label class="check"><input id="bOn" type="checkbox" /><span>Extra todo mês</span></label>
+              <div class="row">
+                <div class="field"><label for="bVal">Valor</label><div class="inp"><span>R$</span><input id="bVal" type="number" placeholder="Valor" min="0" step="50" /></div></div>
+                <div class="field"><label for="bFrom">A partir do mês</label><div class="inp"><input id="bFrom" type="number" placeholder="Mês" min="1" step="1" /></div></div>
+              </div>
+            </div>
+
+            <div class="strat off" id="stratC">
+              <label class="check"><input id="cOn" type="checkbox" /><span>Amortização única, como o FGTS</span></label>
+              <div class="row">
+                <div class="field"><label for="cVal">Valor</label><div class="inp"><span>R$</span><input id="cVal" type="number" placeholder="Valor" min="0" step="1000" /></div></div>
+                <div class="field"><label for="cMonth">No mês</label><div class="inp"><input id="cMonth" type="number" placeholder="Mês" min="1" step="1" /></div></div>
+              </div>
+            </div>
+
+            <div class="solve">
+              <span class="lbl">Meta de gasto total</span>
+              <div class="row">
+                <div class="field"><div class="inp"><span>R$</span><input id="goal" type="number" placeholder="Valor" min="0" step="5000" aria-label="Meta de gasto total" /></div></div>
+                <div class="field"><select id="goalEntry" aria-label="O que entra na conta"><option value="with">Contando a entrada</option><option value="without">Sem a entrada</option></select></div>
+              </div>
+              <button class="btn" type="button" id="solve">Descobrir o extra mensal necessário</button>
+              <div class="out" id="solveOut" aria-live="polite"></div>
+            </div>
+          </div>
+        </form>
+
+        <div class="results">
+          <div class="card empty" id="empty"><h2>Preencha os dados para simular</h2><p class="sub">Informe o valor do imóvel, a taxa de juros, o prazo e a entrada. Os resultados aparecem aqui.</p></div>
+          <div class="alerts" id="alerts"></div>
+          <div class="results" id="resBody" hidden>
+          <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+          <section class="card">
+            <h2>Saldo devedor ao longo do tempo</h2>
+            <p class="sub">As bolinhas marcam as amortizações pontuais. Passe o mouse ou o dedo para ver os valores.</p>
+            <div class="legend"><span><i style="background: var(--s-base)"></i>Sem amortizar</span><span><i style="background: var(--accent)"></i>Com a sua estratégia</span></div>
+            <div class="chartwrap" id="chartWrap"><svg class="chart" id="chart" viewBox="0 0 760 300" role="img" aria-label="Gráfico do saldo devedor"></svg><div class="tip" id="tip"></div></div>
+          </section>
+
+          <section class="card">
+            <h2>Para onde vai o dinheiro</h2>
+            <p class="sub">Tudo o que você paga do início ao fim, com e sem a estratégia.</p>
+            <div class="legend" id="stackLegend"></div>
+            <div class="stack" id="stack"></div>
+          </section>
+
+          <section class="card">
+            <h2>Comparar entradas</h2>
+            <p class="sub">Mesma estratégia de amortização aplicada a cada entrada. A linha marcada é a mais próxima da sua.</p>
+            <div class="tblwrap"><table class="t" id="cmpEntry"></table></div>
+            <h2 style="margin-top: 18px">Comparar PRICE e SAC</h2>
+            <p class="sub">Com a sua entrada e a sua estratégia.</p>
+            <div class="tblwrap"><table class="t" id="cmpSys"></table></div>
+          </section>
+
+          <section class="card">
+            <h2>Tabela do financiamento</h2>
+            <div class="tools">
+              <div class="chips" role="radiogroup" aria-label="Tipo de tabela">
+                <label class="chip"><input type="radio" name="view" value="month" checked /><span>Mês a mês</span></label>
+                <label class="chip"><input type="radio" name="view" value="year" /><span>Por ano</span></label>
+              </div>
+              <div><button class="btn ghost" type="button" id="copy">Copiar para planilha</button> <span class="flash" id="flash"></span></div>
+            </div>
+            <div class="tblwrap tall"><table class="t" id="sched"></table></div>
+          </section>
+
+          </div>
+          <p class="foot">Estimativa para planejamento. As faixas, taxas de referência e tetos seguem as regras do Minha Casa, Minha Vida de 2026 e variam com a região, a renda e o FGTS. Seguros e taxas partem da simulação da Caixa de 10/12/2026. O contrato real corrige o saldo pela TR e depende da análise de crédito.</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
