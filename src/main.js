@@ -1,5 +1,8 @@
 import './style.css';
+import { iniciarTema } from './theme.js';
 import { simular, formatarData } from './engine.js';
+
+iniciarTema(document.querySelector('#botao-tema'));
 
 const $ = (id) => document.getElementById(id);
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
