@@ -15,7 +15,7 @@ const dur = (n) => {
   const b = m ? m + (m === 1 ? ' mês' : ' meses') : '';
   return a && b ? a + ' e ' + b : a || b || '0 meses';
 };
-const money0 = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const money0 = fm;
 
 const PRESETS = {
   f1: { name: 'Faixa 1', rate: 4.5, cota: 80, teto: 275000, renda: 3200 },
@@ -25,11 +25,41 @@ const PRESETS = {
   custom: { name: 'Outra linha', rate: null, cota: 80, teto: null, renda: null },
 };
 
+// Campos de dinheiro: texto no padrão "R$ 230.000,00", formatado enquanto digita.
+const lerValor = (el) => {
+  if (!el.hasAttribute('data-money')) return parseFloat(el.value);
+  const s = el.value.replace(/[^\d,]/g, '');
+  if (!s) return NaN;
+  return parseFloat(s.replace(',', '.'));
+};
+function formatarDinheiro(texto, final) {
+  const limpo = texto.replace(/[^\d,]/g, '');
+  if (!limpo) return '';
+  const i = limpo.indexOf(',');
+  const inteiro = (i < 0 ? limpo : limpo.slice(0, i)).replace(/^0+(?=\d)/, '') || '0';
+  let cent = i < 0 ? null : limpo.slice(i + 1).replace(/,/g, '').slice(0, 2);
+  if (final && cent === null) cent = '';
+  if (final) cent = cent.padEnd(2, '0');
+  return 'R$ ' + inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (cent === null ? '' : ',' + cent);
+}
+const setDinheiro = (id, v) => { $(id).value = formatarDinheiro(v.toFixed(2).replace('.', ','), true); };
+document.querySelectorAll('[data-money]').forEach((el) => {
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart ?? el.value.length;
+    const antes = el.value.slice(0, pos).replace(/[^\d,]/g, '').length;
+    el.value = formatarDinheiro(el.value, false);
+    let n = 0, p = 0;
+    while (p < el.value.length && n < antes) { if (/[\d,]/.test(el.value[p])) n++; p++; }
+    if (antes === 0) p = Math.min(el.value.length, el.value.startsWith('R$ ') ? 3 : 0);
+    el.setSelectionRange(p, p);
+  });
+  el.addEventListener('blur', () => { el.value = formatarDinheiro(el.value, true); });
+});
 const num = (id, fb = 0) => {
-  const v = parseFloat($(id).value);
+  const v = lerValor($(id));
   return Number.isFinite(v) ? v : fb;
 };
-const filled = (id) => $(id).value.trim() !== '' && Number.isFinite(parseFloat($(id).value));
+const filled = (id) => $(id).value.trim() !== '' && Number.isFinite(lerValor($(id)));
 const chk = (name) => {
   const e = document.querySelector(`input[name="${name}"]:checked`);
   return e ? e.value : '';
@@ -126,7 +156,7 @@ function render() {
 }
 
 function drawChart(base, sc) {
-  const W = 760, H = 300, pl = 78, pr = 30, pt = 14, pb = 30;
+  const W = 760, H = 300, pl = 100, pr = 30, pt = 14, pb = 30;
   const maxM = Math.max(base.n, 1);
   let maxY = Math.max(base.P, 1);
   base.rows.forEach((r) => { if (r.bal > maxY) maxY = r.bal; });
@@ -138,7 +168,7 @@ function drawChart(base, sc) {
   const X = (m) => pl + (m / maxM) * (W - pl - pr);
   const Y = (v) => pt + (1 - v / top) * (H - pt - pb);
   let g = '';
-  for (let v = 0; v <= top + 1; v += s2) g += `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">R$ ${Math.round(v / 1000)} mil</text>`;
+  for (let v = 0; v <= top + 1; v += s2) g += `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${fm(v)}</text>`;
   const yrs = Math.ceil(maxM / 12);
   const ys = yrs > 20 ? 5 : yrs > 10 ? 2 : 1;
   for (let y = 0; y <= yrs; y += ys) {
@@ -255,7 +285,7 @@ $('solve').addEventListener('click', () => {
   for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (metric(mid) > goal) lo = mid; else hi = mid; }
   const val = Math.ceil(hi / 10) * 10;
   $('bOn').checked = true;
-  $('bVal').value = val;
+  setDinheiro('bVal', val);
   if (!filled('bFrom')) $('bFrom').value = 1;
   out.textContent = `Extra de ${fm(val)} por mês a partir do mês ${c.B.from} fecha em cerca de ${fm(metric(val))}. Já aplicado na estratégia.`;
   render();
@@ -272,4 +302,5 @@ $('params').addEventListener('input', () => { $('solveOut').textContent = ''; re
 $('params').addEventListener('change', render);
 $('params').addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('input[name="view"]').forEach((e) => e.addEventListener('change', () => { if (lastView) drawSched(lastView.sc); }));
+aplicarLinha();
 render();

@@ -27,14 +27,14 @@
             <h2>Imóvel e financiamento</h2>
             <div class="field">
               <label for="price">Valor do imóvel</label>
-              <div class="inp"><span>R$</span><input id="price" type="number" placeholder="Ex.: 300000" min="50000" step="1000" /></div>
+              <div class="inp"><input id="price" type="text" inputmode="decimal" data-money placeholder="Ex.: R$ 300.000,00" /></div>
             </div>
             <div class="field">
               <span class="lbl" id="lineLbl">Linha de financiamento</span>
               <div class="chips" role="radiogroup" aria-labelledby="lineLbl">
                 <label class="chip"><input type="radio" name="line" value="f1" /><span>Faixa 1</span></label>
                 <label class="chip"><input type="radio" name="line" value="f2" /><span>Faixa 2</span></label>
-                <label class="chip"><input type="radio" name="line" value="f3" /><span>Faixa 3</span></label>
+                <label class="chip"><input type="radio" name="line" value="f3" checked /><span>Faixa 3</span></label>
                 <label class="chip"><input type="radio" name="line" value="f4" /><span>Faixa 4</span></label>
                 <label class="chip"><input type="radio" name="line" value="custom" /><span>Outra</span></label>
               </div>
@@ -59,7 +59,7 @@
             </div>
             <div class="field">
               <div class="big"><label for="months">Prazo</label><b id="monthsOut"></b></div>
-              <div class="inp"><input id="months" type="number" min="12" max="480" step="1" placeholder="Ex.: 360" /><span>meses</span></div>
+              <div class="inp"><input id="months" type="number" min="12" max="480" step="1" placeholder="Ex.: 360" value="420" /><span>meses</span></div>
             </div>
           </div>
 
@@ -67,12 +67,12 @@
             <h2>Entrada e renda</h2>
             <div class="field">
               <div class="big"><label for="entry">Entrada</label><b id="entryOut"></b></div>
-              <div class="inp"><input id="entry" type="number" min="0" max="95" step="1" placeholder="Ex.: 20" /><span>%</span></div>
+              <div class="inp"><input id="entry" type="number" min="0" max="95" step="1" placeholder="Ex.: 20" value="20" /><span>%</span></div>
               <p class="hint" id="entryHint"></p>
             </div>
             <div class="field">
               <label for="income">Renda familiar bruta mensal</label>
-              <div class="inp"><span>R$</span><input id="income" type="number" placeholder="Opcional" min="0" step="100" /></div>
+              <div class="inp"><input id="income" type="text" inputmode="decimal" data-money placeholder="Opcional" /></div>
             </div>
           </div>
 
@@ -87,11 +87,11 @@
                 <label class="check"><input id="mipByAge" type="checkbox" checked /><span>Seguro MIP sobe com a idade (faixas da simulação da Caixa)</span></label>
                 <div class="row">
                   <div class="field"><label for="dfi">DFI ao mês</label><div class="inp"><input id="dfi" type="number" placeholder="Ex.: 0,01" step="0.0001" min="0" /><span>% do imóvel</span></div></div>
-                  <div class="field"><label for="adm">Taxa de administração</label><div class="inp"><span>R$</span><input id="adm" type="number" placeholder="Ex.: 25" step="1" min="0" /></div></div>
+                  <div class="field"><label for="adm">Taxa de administração</label><div class="inp"><input id="adm" type="text" inputmode="decimal" data-money placeholder="Ex.: R$ 25,00" /></div></div>
                 </div>
                 <div class="row">
                   <div class="field"><label for="tr">TR estimada</label><div class="inp"><input id="tr" type="number" placeholder="Ex.: 0" step="0.1" min="0" /><span>% a.a.</span></div></div>
-                  <div class="field"><label for="upfront">Custos iniciais</label><div class="inp"><span>R$</span><input id="upfront" type="number" placeholder="Ex.: 0" step="100" min="0" /></div></div>
+                  <div class="field"><label for="upfront">Custos iniciais</label><div class="inp"><input id="upfront" type="text" inputmode="decimal" data-money placeholder="Ex.: R$ 0,00" /></div></div>
                 </div>
                 <p class="hint">Custos iniciais: avaliação do imóvel pela Caixa. ITBI, escritura e registro não estão incluídos. Com TR em 0% o resultado bate com a simulação da Caixa.</p>
               </div>
@@ -112,7 +112,7 @@
             <div class="strat off" id="stratA">
               <label class="check"><input id="aOn" type="checkbox" /><span>Valor fixo de tempos em tempos</span></label>
               <div class="row">
-                <div class="field"><label for="aVal">Valor</label><div class="inp"><span>R$</span><input id="aVal" type="number" placeholder="Valor" min="0" step="1000" /></div></div>
+                <div class="field"><label for="aVal">Valor</label><div class="inp"><input id="aVal" type="text" inputmode="decimal" data-money placeholder="R$ 0,00" /></div></div>
                 <div class="field"><label for="aFirst">1ª no mês</label><div class="inp"><input id="aFirst" type="number" placeholder="Mês" min="1" step="1" /></div></div>
                 <div class="field"><label for="aEvery">A cada</label><div class="inp"><input id="aEvery" type="number" placeholder="Meses" min="1" step="1" /><span>meses</span></div></div>
               </div>
@@ -121,7 +121,7 @@
             <div class="strat off" id="stratB">
               <label class="check"><input id="bOn" type="checkbox" /><span>Extra todo mês</span></label>
               <div class="row">
-                <div class="field"><label for="bVal">Valor</label><div class="inp"><span>R$</span><input id="bVal" type="number" placeholder="Valor" min="0" step="50" /></div></div>
+                <div class="field"><label for="bVal">Valor</label><div class="inp"><input id="bVal" type="text" inputmode="decimal" data-money placeholder="R$ 0,00" /></div></div>
                 <div class="field"><label for="bFrom">A partir do mês</label><div class="inp"><input id="bFrom" type="number" placeholder="Mês" min="1" step="1" /></div></div>
               </div>
             </div>
@@ -129,7 +129,7 @@
             <div class="strat off" id="stratC">
               <label class="check"><input id="cOn" type="checkbox" /><span>Amortização única, como o FGTS</span></label>
               <div class="row">
-                <div class="field"><label for="cVal">Valor</label><div class="inp"><span>R$</span><input id="cVal" type="number" placeholder="Valor" min="0" step="1000" /></div></div>
+                <div class="field"><label for="cVal">Valor</label><div class="inp"><input id="cVal" type="text" inputmode="decimal" data-money placeholder="R$ 0,00" /></div></div>
                 <div class="field"><label for="cMonth">No mês</label><div class="inp"><input id="cMonth" type="number" placeholder="Mês" min="1" step="1" /></div></div>
               </div>
             </div>
@@ -137,7 +137,7 @@
             <div class="solve">
               <span class="lbl">Meta de gasto total</span>
               <div class="row">
-                <div class="field"><div class="inp"><span>R$</span><input id="goal" type="number" placeholder="Valor" min="0" step="5000" aria-label="Meta de gasto total" /></div></div>
+                <div class="field"><div class="inp"><input id="goal" type="text" inputmode="decimal" data-money placeholder="R$ 0,00" aria-label="Meta de gasto total" /></div></div>
                 <div class="field"><select id="goalEntry" aria-label="O que entra na conta"><option value="with">Contando a entrada</option><option value="without">Sem a entrada</option></select></div>
               </div>
               <button class="btn" type="button" id="solve">Descobrir o extra mensal necessário</button>
