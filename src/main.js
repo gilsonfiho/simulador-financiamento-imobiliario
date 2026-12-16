@@ -1,6 +1,7 @@
 import './style.css';
 import { iniciarTema } from './theme.js';
 import { simular, formatarData } from './engine.js';
+import { iniciarSalvar } from './salvar.js';
 
 iniciarTema(document.querySelector('#botao-tema'));
 
@@ -304,3 +305,4 @@ $('params').addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('input[name="view"]').forEach((e) => e.addEventListener('change', () => { if (lastView) drawSched(lastView.sc); }));
 aplicarLinha();
 render();
+iniciarSalvar({ form: $('params'), antesDeRestaurar: aplicarLinha });
