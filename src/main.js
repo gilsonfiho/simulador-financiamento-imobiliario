@@ -267,6 +267,32 @@ $('copy').addEventListener('click', () => {
   navigator.clipboard.writeText(txt).then(() => flash('Tabela copiada'), () => flash('Não foi possível copiar'));
 });
 
+const CSV_HEAD = ['Mês', 'Vencimento', 'Parcela', 'Juros', 'Amortização', 'Seguros', 'Taxa adm.', 'Encargo', 'Amortização extra', 'Saldo devedor'];
+
+function gerarCsv(rows, view) {
+  const n = (x) => x.toFixed(2).replace('.', ',');
+  const q = (x) => (/[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x);
+  const head = CSV_HEAD.slice();
+  if (view === 'year') { head[0] = 'Período'; head[1] = 'Ano'; }
+  const lines = [head.join(';')].concat(rows.map((r) => [q(String(r.k)), q(String(r.d)), n(r.pmt), n(r.j), n(r.am), n(r.seg), n(r.adm), n(r.enc), n(r.ex), n(r.bal)].join(';')));
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+$('csv').addEventListener('click', () => {
+  if (!lastView) { flash('Preencha os dados primeiro'); return; }
+  const v = chk('view');
+  const blob = new Blob([gerarCsv(schedRows(lastView.sc, v), v)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = v === 'month' ? 'parcelas-mensal.csv' : 'parcelas-anual.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  flash('CSV baixado');
+});
+
 $('solve').addEventListener('click', () => {
   const out = $('solveOut');
   if (!lastView) { out.textContent = 'Preencha os dados do financiamento primeiro.'; return; }
