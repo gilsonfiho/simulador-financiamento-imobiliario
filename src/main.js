@@ -1,6 +1,6 @@
 import './style.css';
 import { iniciarTema } from './theme.js';
-import { simular, formatarData } from './engine.js';
+import { simular, efeitoAmortizacoes, formatarData } from './engine.js';
 import { iniciarSalvar } from './salvar.js';
 
 iniciarTema(document.querySelector('#botao-tema'));
@@ -151,6 +151,7 @@ function render() {
 
   drawChart(base, sc);
   drawStack(base, sc, c);
+  drawEfeito(c);
   drawCompare(c);
   drawSched(sc);
   lastView = { c, sc };
@@ -217,6 +218,22 @@ function drawStack(base, sc, c) {
     return `<div><div class="lab"><span>${label}</span><b>${fm(s.total)}</b></div><div class="bar" role="img" aria-label="${label}">${p.map((v, i) => `<div title="${segs[i][0]}: ${fm(v)}" style="flex:0 0 ${((v / mx) * 100).toFixed(2)}%;background:${segs[i][1]}"></div>`).join('')}</div><p class="hint" style="margin-top:4px">${segs.map((sg, i) => `${sg[0]} ${fm(p[i])}`).join(' · ')}</p></div>`;
   };
   $('stack').innerHTML = one('Sem amortizar', base) + one('Com a sua estratégia', sc);
+}
+
+function drawEfeito(c) {
+  const ef = efeitoAmortizacoes(c);
+  const modoPrazo = c.mode === 'term';
+  $('efeitoSub').textContent = modoPrazo
+    ? 'Cada amortização comparada com o cenário que só tem as anteriores a ela. Você escolheu reduzir o prazo, então o destaque é em meses a menos.'
+    : 'Cada amortização comparada com o cenário que só tem as anteriores a ela. Você escolheu reduzir a parcela, então o destaque é na prestação a menos.';
+  if (!ef.length) {
+    $('efeito').innerHTML = '<tbody><tr><td>Ative uma estratégia de amortização e informe o valor para ver o efeito de cada uma.</td></tr></tbody>';
+    return;
+  }
+  const meses = (n) => (n === 0 ? '0' : n + (n === 1 ? ' mês' : ' meses'));
+  const th = (t, on) => `<th${on ? ' class="dest"' : ''}>${t}</th>`;
+  $('efeito').innerHTML = '<thead><tr><th>Mês</th><th>Vencimento</th><th>Amortização</th>' + th('Prazo a menos', modoPrazo) + th('Parcela a menos', !modoPrazo) + '<th>Juros economizados</th><th>Prazo depois</th><th>Parcela depois</th><th>Acumulado</th></tr></thead><tbody>' +
+    ef.map((e) => `<tr><td>${e.m}</td><td>${formatarData(e.due)}</td><td class="num">${fm(e.valor)}</td><td${modoPrazo ? ' class="dest"' : ''}>${meses(e.meses)}</td><td class="num${modoPrazo ? '' : ' dest'}">${e.quita ? 'Quita o financiamento' : fm(e.parcela)}</td><td class="num">${fm(e.juros)}</td><td>${dur(e.prazo)}</td><td class="num">${e.quita ? '-' : fm(e.pmtDepois)}</td><td>${meses(e.acumMeses)} · ${fm(e.acumJuros)}</td></tr>`).join('') + '</tbody>';
 }
 
 function drawCompare(c) {

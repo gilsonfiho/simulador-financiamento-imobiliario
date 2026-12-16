@@ -35,7 +35,7 @@ export function idadeEm(nascimento, venc) {
   return a;
 }
 
-export function simular(c, comExtras) {
+export function simular(c, comExtras, ate = Infinity) {
   const P = c.price * (1 - c.entryPct / 100);
   const E = c.price - P;
   const i = c.rate / 1200;
@@ -68,7 +68,7 @@ export function simular(c, comExtras) {
     const mipPct = idade == null ? MIP_FAIXAS[0] : taxaMip(idade);
     const seg = (start * mipPct) / 100 + dfi;
     let ex = 0;
-    if (comExtras && bal > 0.005) {
+    if (comExtras && m <= ate && bal > 0.005) {
       if (c.A.on && m >= c.A.first && (m - c.A.first) % c.A.every === 0) ex += c.A.value;
       if (c.B.on && m >= c.B.from) ex += c.B.value;
       if (c.C.on && m === c.C.month) ex += c.C.value;
@@ -110,4 +110,39 @@ export function simular(c, comExtras) {
     last: n ? rows[n - 1].enc : 0,
     lastDue: n ? rows[n - 1].due : null,
   };
+}
+
+// Efeito incremental de cada amortização extra: cada uma é comparada com o cenário
+// que só tem as amortizações anteriores a ela (mesma ordem em que acontecem).
+export function efeitoAmortizacoes(c) {
+  const completo = simular(c, true);
+  const eventos = completo.rows.filter((r) => r.ex > 0);
+  let ant = simular(c, false);
+  let acumMeses = 0;
+  let acumJuros = 0;
+  return eventos.map((ev) => {
+    const atual = simular(c, true, ev.m);
+    const proxAnt = ant.rows[ev.m];
+    const proxAtual = atual.rows[ev.m];
+    const meses = ant.n - atual.n;
+    const juros = ant.t.juros - atual.t.juros;
+    const parcela = proxAnt ? proxAnt.pmt - (proxAtual ? proxAtual.pmt : 0) : 0;
+    acumMeses += meses;
+    acumJuros += juros;
+    const r = {
+      m: ev.m,
+      due: ev.due,
+      valor: ev.ex,
+      meses,
+      juros,
+      parcela,
+      quita: !proxAtual,
+      prazo: atual.n,
+      pmtDepois: proxAtual ? proxAtual.pmt : 0,
+      acumMeses,
+      acumJuros,
+    };
+    ant = atual;
+    return r;
+  });
 }
