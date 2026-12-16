@@ -23,17 +23,6 @@
 
       <div class="layout">
         <form class="panel" id="params" autocomplete="off">
-          <div class="group salvos" id="salvos">
-            <h2>Simulação salva</h2>
-            <p class="hint">Fica só neste navegador, nada é enviado a servidor. Ao abrir a página, nada é preenchido sozinho.</p>
-            <div class="acoes">
-              <button class="btn" type="button" id="salvar">Salvar simulação</button>
-              <button class="btn ghost" type="button" id="restaurar" hidden>Restaurar última simulação</button>
-              <button class="btn ghost" type="button" id="limpar" hidden>Limpar dados salvos</button>
-            </div>
-            <span class="flash" id="salvos-aviso" role="status" aria-live="polite"></span>
-          </div>
-
           <div class="group">
             <h2>Imóvel e financiamento</h2>
             <div class="field">
@@ -154,6 +143,17 @@
               <button class="btn" type="button" id="solve">Descobrir o extra mensal necessário</button>
               <div class="out" id="solveOut" aria-live="polite"></div>
             </div>
+          </div>
+
+          <div class="group salvos" id="salvos">
+            <h2>Simulação salva</h2>
+            <p class="hint">Fica só neste navegador, nada é enviado a servidor. Ao abrir a página, nada é preenchido sozinho.</p>
+            <div class="acoes">
+              <button class="btn" type="button" id="salvar">Salvar simulação</button>
+              <button class="btn ghost" type="button" id="restaurar" hidden>Restaurar última simulação</button>
+              <button class="btn ghost" type="button" id="limpar" hidden>Limpar dados salvos</button>
+            </div>
+            <span class="flash" id="salvos-aviso" role="status" aria-live="polite"></span>
           </div>
         </form>
 
