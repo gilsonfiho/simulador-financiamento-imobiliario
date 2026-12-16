@@ -23,6 +23,17 @@
 
       <div class="layout">
         <form class="panel" id="params" autocomplete="off">
+          <div class="group salvos" id="salvos">
+            <h2>Simulação salva</h2>
+            <p class="hint">Fica só neste navegador, nada é enviado a servidor. Ao abrir a página, nada é preenchido sozinho.</p>
+            <div class="acoes">
+              <button class="btn" type="button" id="salvar">Salvar simulação</button>
+              <button class="btn ghost" type="button" id="restaurar" hidden>Restaurar última simulação</button>
+              <button class="btn ghost" type="button" id="limpar" hidden>Limpar dados salvos</button>
+            </div>
+            <span class="flash" id="salvos-aviso" role="status" aria-live="polite"></span>
+          </div>
+
           <div class="group">
             <h2>Imóvel e financiamento</h2>
             <div class="field">
@@ -167,6 +178,12 @@
           </section>
 
           <section class="card">
+            <h2>Efeito de cada amortização</h2>
+            <p class="sub" id="efeitoSub"></p>
+            <div class="tblwrap tall"><table class="t" id="efeito"></table></div>
+          </section>
+
+          <section class="card">
             <h2>Comparar entradas</h2>
             <p class="sub">Mesma estratégia de amortização aplicada a cada entrada. A linha marcada é a mais próxima da sua.</p>
             <div class="tblwrap"><table class="t" id="cmpEntry"></table></div>
@@ -182,7 +199,7 @@
                 <label class="chip"><input type="radio" name="view" value="month" checked /><span>Mês a mês</span></label>
                 <label class="chip"><input type="radio" name="view" value="year" /><span>Por ano</span></label>
               </div>
-              <div><button class="btn ghost" type="button" id="copy">Copiar para planilha</button> <span class="flash" id="flash"></span></div>
+              <div><button class="btn ghost" type="button" id="copy">Copiar para planilha</button> <button class="btn ghost" type="button" id="csv">Baixar CSV</button> <span class="flash" id="flash"></span></div>
             </div>
             <div class="tblwrap tall"><table class="t" id="sched"></table></div>
           </section>

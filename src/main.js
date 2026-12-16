@@ -1,6 +1,7 @@
 import './style.css';
 import { iniciarTema } from './theme.js';
-import { simular, formatarData } from './engine.js';
+import { simular, efeitoAmortizacoes, formatarData } from './engine.js';
+import { iniciarSalvar } from './salvar.js';
 
 iniciarTema(document.querySelector('#botao-tema'));
 
@@ -150,6 +151,7 @@ function render() {
 
   drawChart(base, sc);
   drawStack(base, sc, c);
+  drawEfeito(c);
   drawCompare(c);
   drawSched(sc);
   lastView = { c, sc };
@@ -218,6 +220,22 @@ function drawStack(base, sc, c) {
   $('stack').innerHTML = one('Sem amortizar', base) + one('Com a sua estratégia', sc);
 }
 
+function drawEfeito(c) {
+  const ef = efeitoAmortizacoes(c);
+  const modoPrazo = c.mode === 'term';
+  $('efeitoSub').textContent = modoPrazo
+    ? 'Cada amortização comparada com o cenário que só tem as anteriores a ela. Você escolheu reduzir o prazo, então o destaque é em meses a menos.'
+    : 'Cada amortização comparada com o cenário que só tem as anteriores a ela. Você escolheu reduzir a parcela, então o destaque é na prestação a menos.';
+  if (!ef.length) {
+    $('efeito').innerHTML = '<tbody><tr><td>Ative uma estratégia de amortização e informe o valor para ver o efeito de cada uma.</td></tr></tbody>';
+    return;
+  }
+  const meses = (n) => (n === 0 ? '0' : n + (n === 1 ? ' mês' : ' meses'));
+  const th = (t, on) => `<th${on ? ' class="dest"' : ''}>${t}</th>`;
+  $('efeito').innerHTML = '<thead><tr><th>Mês</th><th>Vencimento</th><th>Amortização</th>' + th('Prazo a menos', modoPrazo) + th('Parcela a menos', !modoPrazo) + '<th>Juros economizados</th><th>Prazo depois</th><th>Parcela depois</th><th>Acumulado</th></tr></thead><tbody>' +
+    ef.map((e) => `<tr><td>${e.m}</td><td>${formatarData(e.due)}</td><td class="num">${fm(e.valor)}</td><td${modoPrazo ? ' class="dest"' : ''}>${meses(e.meses)}</td><td class="num${modoPrazo ? '' : ' dest'}">${e.quita ? 'Quita o financiamento' : fm(e.parcela)}</td><td class="num">${fm(e.juros)}</td><td>${dur(e.prazo)}</td><td class="num">${e.quita ? '-' : fm(e.pmtDepois)}</td><td>${meses(e.acumMeses)} · ${fm(e.acumJuros)}</td></tr>`).join('') + '</tbody>';
+}
+
 function drawCompare(c) {
   const p = PRESETS[c.line] || PRESETS.custom;
   const min = 100 - p.cota;
@@ -266,6 +284,32 @@ $('copy').addEventListener('click', () => {
   navigator.clipboard.writeText(txt).then(() => flash('Tabela copiada'), () => flash('Não foi possível copiar'));
 });
 
+const CSV_HEAD = ['Mês', 'Vencimento', 'Parcela', 'Juros', 'Amortização', 'Seguros', 'Taxa adm.', 'Encargo', 'Amortização extra', 'Saldo devedor'];
+
+function gerarCsv(rows, view) {
+  const n = (x) => x.toFixed(2).replace('.', ',');
+  const q = (x) => (/[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x);
+  const head = CSV_HEAD.slice();
+  if (view === 'year') { head[0] = 'Período'; head[1] = 'Ano'; }
+  const lines = [head.join(';')].concat(rows.map((r) => [q(String(r.k)), q(String(r.d)), n(r.pmt), n(r.j), n(r.am), n(r.seg), n(r.adm), n(r.enc), n(r.ex), n(r.bal)].join(';')));
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+$('csv').addEventListener('click', () => {
+  if (!lastView) { flash('Preencha os dados primeiro'); return; }
+  const v = chk('view');
+  const blob = new Blob([gerarCsv(schedRows(lastView.sc, v), v)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = v === 'month' ? 'parcelas-mensal.csv' : 'parcelas-anual.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  flash('CSV baixado');
+});
+
 $('solve').addEventListener('click', () => {
   const out = $('solveOut');
   if (!lastView) { out.textContent = 'Preencha os dados do financiamento primeiro.'; return; }
@@ -304,3 +348,4 @@ $('params').addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('input[name="view"]').forEach((e) => e.addEventListener('change', () => { if (lastView) drawSched(lastView.sc); }));
 aplicarLinha();
 render();
+iniciarSalvar({ form: $('params'), antesDeRestaurar: aplicarLinha });
