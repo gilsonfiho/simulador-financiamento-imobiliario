@@ -27,7 +27,7 @@ O simulador mostra, em tempo real, o total gasto, os juros, o prazo e a economia
 - **Seguros e taxas**: MIP por faixa de idade, DFI, taxa de administração, TR estimada e custos iniciais.
 - **Estratégias de amortização extra**, combináveis: valor fixo de tempos em tempos, extra todo mês e amortização única (como o FGTS). Cada uma pode **reduzir o prazo** ou **reduzir a parcela**.
 - **Meta de gasto total**: descobre o extra mensal necessário para chegar ao valor desejado.
-- **Resultados**: total gasto, juros, prazo, economia, encargo inicial e final, gráfico do saldo devedor, divisão de para onde vai o dinheiro e tabela mês a mês ou por ano, que pode ser copiada para planilha.
+- **Resultados**: total gasto, juros, prazo, economia, encargo inicial e final, gráfico do saldo devedor, divisão de para onde vai o dinheiro e tabela mês a mês ou por ano, que pode ser copiada para planilha ou baixada em CSV (separador `;`, vírgula decimal e UTF-8 com BOM, abre direto no Excel pt-BR).
 - **Modo escuro e claro**: segue o tema do sistema e tem um botão no topo; a escolha fica salva no navegador.
 - **Salvar simulação**: botão explícito grava os parâmetros no `localStorage` do navegador; ao reabrir, a página oferece "Restaurar última simulação" (nunca preenche sozinha) e há o botão "Limpar dados salvos".
 - **Layout responsivo**, que funciona bem no celular.
