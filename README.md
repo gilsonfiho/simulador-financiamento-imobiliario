@@ -29,6 +29,7 @@ O simulador mostra, em tempo real, o total gasto, os juros, o prazo e a economia
 - **Meta de gasto total**: descobre o extra mensal necessário para chegar ao valor desejado.
 - **Resultados**: total gasto, juros, prazo, economia, encargo inicial e final, gráfico do saldo devedor, divisão de para onde vai o dinheiro e tabela mês a mês ou por ano, que pode ser copiada para planilha.
 - **Modo escuro e claro**: segue o tema do sistema e tem um botão no topo; a escolha fica salva no navegador.
+- **Salvar simulação**: botão explícito grava os parâmetros no `localStorage` do navegador; ao reabrir, a página oferece "Restaurar última simulação" (nunca preenche sozinha) e há o botão "Limpar dados salvos".
 - **Layout responsivo**, que funciona bem no celular.
 
 ## 🧮 Como a conta funciona
@@ -63,7 +64,7 @@ npm run build    # gera dist/
 ## 🔒 Segurança
 
 - `vercel.json` aplica CSP restritiva e outros cabeçalhos de segurança, sem scripts inline.
-- Nenhum dado é enviado a servidores nem armazenado, exceto a preferência de tema no `localStorage`.
+- Nenhum dado é enviado a servidores nem armazenado, exceto a preferência de tema e a simulação que você salvar explicitamente, ambas só no `localStorage` do seu navegador.
 
 ## ☁️ Deploy
 
